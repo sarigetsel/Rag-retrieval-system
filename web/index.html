@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שאלו את המסמך</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="library">
+  <div class="brand"><img src="icon.svg" alt="" width="30" height="30"><span>שאלו את המסמך</span></div>
+  <button class="add" id="add" type="button">העלאת PDF</button>
+  <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+  <nav aria-label="המסמכים שלי"><ul id="documents"></ul></nav>
+</aside>
+
+<main class="conversation">
+  <section class="welcome" id="welcome" hidden>
+    <h1>שאלו שאלה.<br>קבלו תשובה <mark>עם המקור</mark>.</h1>
+    <p>מעלים מסמך PDF ושואלים עליו כל שאלה. כל משפט בתשובה מקושר למקום המדויק במסמך.</p>
+    <div class="drop" id="drop">
+      <strong>גוררים לכאן קובץ PDF</strong>
+      <div class="drop-actions">
+        <button class="primary" id="choose" type="button">בחירת קובץ</button>
+        <button class="quiet" id="sample" type="button">מסמך לדוגמה</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="indexing" id="indexing" hidden aria-live="polite">
+    <h2 id="indexing-name"></h2>
+    <ol id="steps"></ol>
+  </section>
+
+  <section class="chat" id="chat" hidden>
+    <header><h2 id="chat-name"></h2><span id="chat-info"></span></header>
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <form id="form">
+      <input id="question" autocomplete="off" maxlength="500" aria-label="שאלה על המסמך" placeholder="מה תרצו לדעת?">
+      <button class="primary" type="submit">שליחה</button>
+    </form>
+  </section>
+</main>
+
+<section class="viewer" id="viewer" hidden aria-label="תצוגת המסמך">
+  <header>
+    <button type="button" id="previous" aria-label="העמוד הקודם">›</button>
+    <span id="page-label"></span>
+    <button type="button" id="next" aria-label="העמוד הבא">‹</button>
+    <button type="button" id="close" class="close" aria-label="סגירת המסמך">×</button>
+  </header>
+  <div class="sheet-scroll" id="sheet-scroll"><div class="sheet" id="sheet"><img id="page-image" alt=""></div></div>
+</section>
+
+<div class="toast" id="toast" role="alert" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

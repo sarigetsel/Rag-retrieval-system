@@ -1,77 +1,68 @@
-# Intro To RAG
+# Ask the Document
 
-Educational RAG example built around a PDF document, OpenAI embeddings/chat, and Pinecone vector search.
+Upload a PDF, ask a question in plain language, and get an answer in which every sentence links to the exact place it came from. If the document does not contain the answer, the app says so.
 
-This project demonstrates the basic RAG pipeline:
-- load a PDF
-- extract text
-- split the text into chunks
-- generate embeddings
-- store embeddings in Pinecone
-- retrieve relevant chunks for a question
-- generate an answer from the retrieved context
+Built for Hebrew documents, and answers in the language of the question.
 
-## Project Files
+[![The app indexing a PDF and answering questions, with the evidence highlighted on the page](docs/demo.gif)](docs/demo.mp4)
 
-- `intro_to_rag.ipynb`: main notebook for the full step-by-step demo
-- `run_intro_to_rag.py`: helper script to execute the notebook code cells outside Jupyter
-- `os_book.pdf`: example source document
-- `requirements.txt`: Python dependencies
-- `.env.example`: required environment variables template
+[Watch the full video with music](docs/demo.mp4)
 
-## Requirements
+![An answer with its sources](docs/screenshot.png)
 
-- Python 3.11+
-- OpenAI API key
-- Pinecone API key
+## How it works
 
-Install dependencies:
+![Architecture](docs/architecture-en.png)
+
+1. **Read.** Text is extracted per page with PDFium. Hebrew PDFs often come out with English terms and punctuation reversed, and `rag/pdf.py` repairs that.
+2. **Split.** Pages are cut into overlapping chunks of about 500 characters. Each chunk remembers its page and position.
+3. **Embed and store.** Gemini turns each chunk into a 768-dimension vector, stored in Pinecone. Each document has its own namespace.
+4. **Retrieve.** The question is embedded too, and Pinecone returns the five closest chunks.
+5. **Answer.** Gemini sees only those chunks and must return a source and a word-for-word quote for every point. The server checks that the quote really appears in the source before highlighting it.
+
+## Run it
+
+Requires Python 3.12+ and two keys, both available on a free tier: [Google AI Studio](https://aistudio.google.com/apikey) and [Pinecone](https://app.pinecone.io).
 
 ```bash
+python -m venv .venv
+.venv\Scripts\activate        # macOS / Linux: source .venv/bin/activate
 pip install -r requirements.txt
+copy .env.example .env        # then fill in the two keys
+python app.py
 ```
 
-## Environment Setup
+Open http://127.0.0.1:8000 and choose the sample document or upload your own PDF.
 
-Create a `.env` file based on `.env.example` and fill in your keys:
+## Retrieval quality
 
-```env
-OPENAI_API_KEY=
-PINECONE_API_KEY=
-PINECONE_INDEX_NAME=rag-llm-index
-PINECONE_CLOUD=aws
-PINECONE_REGION=us-east-1
-PDF_PATH=os_book.pdf
-OPENAI_CHAT_MODEL=gpt-4o-mini
-```
+`python evaluate.py` asks 12 questions about the sample booklet, worded differently from the text, and checks whether the right page is found.
 
-## Run In Jupyter
+| chunk_size | chunk_overlap | chunks | Hit@1 | Hit@3 | MRR |
+|---|---|---|---|---|---|
+| 250 | 40 | 50 | 10/12 | 12/12 | 0.92 |
+| **500** | **80** | **25** | **11/12** | **12/12** | **0.96** |
+| 1000 | 150 | 13 | 9/12 | 12/12 | 0.88 |
 
-Open:
+This is a small test on a short document. It guided the choice of 500 characters, and is not a general benchmark.
 
-```text
-intro_to_rag.ipynb
-```
+## Project layout
 
-Then run the cells in order.
+| Path | What it does |
+|---|---|
+| `app.py` | FastAPI server and JSON API |
+| `rag/pdf.py` | Text extraction, Hebrew repair, page images, highlight positions |
+| `rag/chunking.py` | Splitting pages into chunks |
+| `rag/gemini.py` | Embeddings and grounded answers |
+| `rag/store.py` | Pinecone |
+| `rag/library.py` | Indexing documents and answering questions |
+| `web/` | Interface in plain HTML, CSS and JavaScript |
+| `intro_to_rag.ipynb` | The pipeline explained step by step |
+| `evaluate.py` | Retrieval evaluation |
+| `tests/` | Tests that need no keys and no network: `python -m pytest` |
 
-## Run From CLI
+## Limits
 
-To execute the notebook logic as a Python script:
-
-```bash
-python run_intro_to_rag.py
-```
-
-## Notes
-
-- This repository is an educational demo, not a production-ready RAG system.
-- Pinecone and OpenAI access depend on network availability and local filtering rules.
-- `.env` is ignored and should not be committed.
-
-## Evaluation & Results
-
-As part of the assignment, this project tests semantic search retrieval accuracy with different configurations:
-- **Tested Documents**: Customized for the selected PDF.
-- **Configurations**: Compares variations of `chunk_size` and `chunk_overlap` to evaluate impact on retrieval quality.
-- Includes 5 sample queries with verified retrieval results.
+- Scanned PDFs need OCR first, because there is no text to extract.
+- The free tiers limit requests per minute and per day. A long book can take several minutes to index.
+- The server is meant for local use and has no user accounts.
