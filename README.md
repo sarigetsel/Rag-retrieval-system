@@ -6,7 +6,11 @@ Built for Hebrew documents, and answers in the language of the question.
 
 [![The app indexing a PDF and answering questions, with the evidence highlighted on the page](docs/demo.gif)](docs/demo.mp4)
 
-[Watch the full video with music](docs/demo.mp4)
+[Watch the full video with music](
+
+https://github.com/user-attachments/assets/b84aae7d-460c-4737-9821-9348e662c1a7
+
+)
 
 ![An answer with its sources](docs/screenshot.png)
 
